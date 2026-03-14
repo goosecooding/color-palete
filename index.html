@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevPalette — by Devixa.dev</title>
+    <link rel="shortcut icon" href="image/photo_2026-03-14_23-51-13.jpg" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="syyle.css">
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════
+     PARTICLE CANVAS
+══════════════════════════════════ -->
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- ══════════════════════════════════
+     CONTROL STRIP
+══════════════════════════════════ -->
+    <header id="control-strip" role="banner">
+        <div class="strip-brand">
+            <div class="logo-mark">DP</div>
+            <div>
+                <h1>DevPalette</h1>
+                <span>by Devixa.dev</span>
+            </div>
+        </div>
+
+        <!-- Inline controls (hidden on mobile, shown on desktop) -->
+        <div class="strip-controls" id="strip-controls-inline">
+            <div class="mode-toggle" role="group" aria-label="Preview mode">
+                <button class="mode-btn active" data-mode="dark" title="Dark mode palette" aria-pressed="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    Dark
+                </button>
+                <button class="mode-btn" data-mode="light" title="Light mode palette" aria-pressed="false">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                    Light
+                </button>
+            </div>
+
+            <div class="preset-strip" aria-label="Preset colors">
+                <button class="preset-dot active" data-color="#00b4d8" style="background:#00b4d8" title="Cyan"
+                    aria-label="Preset: Cyan"></button>
+                <button class="preset-dot" data-color="#7c3aed" style="background:#7c3aed" title="Violet"
+                    aria-label="Preset: Violet"></button>
+                <button class="preset-dot" data-color="#059669" style="background:#059669" title="Emerald"
+                    aria-label="Preset: Emerald"></button>
+                <button class="preset-dot" data-color="#dc2626" style="background:#dc2626" title="Red"
+                    aria-label="Preset: Red"></button>
+                <button class="preset-dot" data-color="#f59e0b" style="background:#f59e0b" title="Amber"
+                    aria-label="Preset: Amber"></button>
+                <button class="preset-dot" data-color="#ec4899" style="background:#ec4899" title="Pink"
+                    aria-label="Preset: Pink"></button>
+            </div>
+        </div>
+
+        <div class="strip-actions">
+            <button class="btn-sm" id="copy-root-btn" title="Copy CSS Variables">
+                <span>Copy </span>:root
+            </button>
+            <button class="btn-sm accent" id="scroll-to-export" title="View Export Panel">
+                Export
+            </button>
+            <!-- Hamburger (visible on mobile) -->
+            <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu" aria-expanded="false"
+                aria-controls="nav-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════
+     MOBILE NAV MENU (dropdown)
+══════════════════════════════════ -->
+    <div id="nav-menu" class="nav-menu" aria-hidden="true" role="dialog" aria-label="Color controls menu">
+        <div class="nav-menu-inner">
+
+            <!-- Mode -->
+            <div class="nav-menu-section">
+                <p class="nav-menu-label">Theme Mode</p>
+                <div class="mode-toggle" role="group" aria-label="Preview mode">
+                    <button class="mode-btn active" data-mode="dark" aria-pressed="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                        Dark
+                    </button>
+                    <button class="mode-btn" data-mode="light" aria-pressed="false">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5" />
+                            <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                        Light
+                    </button>
+                </div>
+            </div>
+
+            <!-- Presets -->
+            <div class="nav-menu-section">
+                <p class="nav-menu-label">Base Color</p>
+                <div class="preset-strip large" aria-label="Preset colors">
+                    <button class="preset-dot active" data-color="#00b4d8" style="background:#00b4d8" title="Cyan"
+                        aria-label="Preset: Cyan"></button>
+                    <button class="preset-dot" data-color="#7c3aed" style="background:#7c3aed" title="Violet"
+                        aria-label="Preset: Violet"></button>
+                    <button class="preset-dot" data-color="#059669" style="background:#059669" title="Emerald"
+                        aria-label="Preset: Emerald"></button>
+                    <button class="preset-dot" data-color="#dc2626" style="background:#dc2626" title="Red"
+                        aria-label="Preset: Red"></button>
+                    <button class="preset-dot" data-color="#f59e0b" style="background:#f59e0b" title="Amber"
+                        aria-label="Preset: Amber"></button>
+                    <button class="preset-dot" data-color="#ec4899" style="background:#ec4899" title="Pink"
+                        aria-label="Preset: Pink"></button>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="nav-menu-section nav-menu-actions">
+                <button class="btn-sm full-width" id="menu-copy-root-btn">
+                    Copy :root Variables
+                </button>
+                <button class="btn-sm accent full-width" id="menu-scroll-to-export">
+                    View Export Panel
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════
+     APP WRAPPER
+══════════════════════════════════ -->
+    <div id="app-wrapper">
+
+        <!-- ── HERO ── -->
+        <section class="hero-section" id="hero" aria-labelledby="hero-headline">
+            <div class="hero-glow" id="hero-glow" aria-hidden="true"></div>
+            <p class="hero-eyebrow">AI-Powered Color Palette Generator</p>
+            <h2 class="hero-headline" id="hero-headline">
+                One color.<br>
+                <span class="accent-word">Infinite</span> palettes.
+            </h2>
+            <p class="hero-sub">
+                DevPalette generates production-ready UI color systems from a single primary color — accessible,
+                harmonious, and instantly deployable as CSS variables.
+            </p>
+            <div class="hero-cta-row">
+                <button class="btn-primary"
+                    onclick="document.getElementById('preview-section').scrollIntoView({behavior:'smooth'})">
+                    View Live Preview
+                </button>
+                <button class="btn-outline"
+                    onclick="document.getElementById('export-section').scrollIntoView({behavior:'smooth'})">
+                    Export Variables
+                </button>
+            </div>
+            <div class="scroll-hint" aria-hidden="true">
+                <span>Scroll</span>
+                <div class="scroll-hint-arrow"></div>
+            </div>
+        </section>
+
+        <!-- ── PALETTE SWATCHES ── -->
+        <section class="section" id="palette-section" aria-labelledby="palette-title">
+            <p class="section-label">Generated Palette</p>
+            <h2 class="section-title" id="palette-title">Your UI Color System</h2>
+            <p class="section-desc">Every role in your design system — automatically balanced for contrast, harmony, and
+                accessibility.</p>
+            <div class="palette-grid" id="palette-grid" role="list">
+                <!-- JS populated -->
+            </div>
+        </section>
+
+        <!-- ── LIVE PREVIEW ── -->
+        <section id="preview-section" class="preview-wrapper" aria-labelledby="preview-title">
+            <div class="preview-label-row">
+                <p class="section-label" id="preview-title">Live Preview</p>
+                <div class="preview-badge">Full Page Simulation</div>
+                <div class="live-dot" title="Live — colors update in real time" aria-label="Live preview active"></div>
+            </div>
+
+            <div class="browser-chrome">
+                <div class="browser-bar">
+                    <div class="browser-dots" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="browser-url" aria-label="Simulated URL">https://yourproject.devixa.dev</div>
+                </div>
+
+                <div class="browser-content" id="browser-content">
+
+                    <!-- ── Simulated Navbar ── -->
+                    <nav class="sim-nav" aria-label="Simulated navigation">
+                        <div class="sim-nav-logo">Devixa</div>
+                        <div class="sim-nav-links">
+                            <a>Products</a>
+                            <a>Docs</a>
+                            <a>Pricing</a>
+                            <a>Blog</a>
+                        </div>
+                        <button class="sim-nav-btn">Get Started</button>
+                    </nav>
+
+                    <!-- ── Simulated Hero ── -->
+                    <div class="sim-hero">
+                        <div class="sim-hero-tag">✦ New — v2.0 Released</div>
+                        <h2>Build faster,<br>ship smarter.</h2>
+                        <p>The all-in-one developer platform for modern web teams. Deploy with confidence using your
+                            brand palette.</p>
+                        <div class="sim-hero-btns">
+                            <button class="sim-btn primary">Start Building</button>
+                            <button class="sim-btn secondary">View Docs</button>
+                        </div>
+                    </div>
+
+                    <!-- ── Simulated Content ── -->
+                    <div class="sim-content">
+
+                        <!-- Cards -->
+                        <p class="sim-section-title">// Features</p>
+                        <div class="sim-grid">
+                            <div class="sim-card">
+                                <div class="sim-card-icon" style="background:hsla(195,90%,55%,0.12)">⚡</div>
+                                <div class="sim-card-title">Fast Deploys</div>
+                                <div class="sim-card-desc">Push to production in under 30 seconds with zero config.
+                                </div>
+                            </div>
+                            <div class="sim-card">
+                                <div class="sim-card-icon" style="background:hsla(145,65%,48%,0.12)">🔐</div>
+                                <div class="sim-card-title">Auto SSL</div>
+                                <div class="sim-card-desc">Certificates managed and renewed automatically.</div>
+                            </div>
+                            <div class="sim-card">
+                                <div class="sim-card-icon" style="background:hsla(38,92%,56%,0.12)">📦</div>
+                                <div class="sim-card-title">Edge CDN</div>
+                                <div class="sim-card-desc">Global distribution across 200+ edge locations.</div>
+                            </div>
+                        </div>
+
+                        <!-- Alerts -->
+                        <p class="sim-section-title">// System Alerts</p>
+                        <div class="sim-alerts">
+                            <div class="sim-alert success">✓ &nbsp;Deployment successful — main branch is live.</div>
+                            <div class="sim-alert warning">⚠ &nbsp;High memory usage on us-east-1 instance.</div>
+                            <div class="sim-alert error">✕ &nbsp;Build failed — missing environment variable.</div>
+                            <div class="sim-alert info">ℹ &nbsp;Scheduled maintenance on Sunday 02:00 UTC.</div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <p class="sim-section-title">// Button States</p>
+                        <div class="btn-set">
+                            <button class="sim-btn primary">Primary</button>
+                            <button class="sim-btn secondary">Secondary</button>
+                            <button class="sim-btn ghost">Ghost</button>
+                            <button class="sim-btn danger">Danger</button>
+                            <button class="sim-btn success">Success</button>
+                        </div>
+
+                        <!-- Form -->
+                        <p class="sim-section-title">// Form Components</p>
+                        <div class="sim-form">
+                            <div class="sim-form-title">Create New Project</div>
+                            <div class="sim-form-row">
+                                <input class="sim-input" placeholder="Project name" type="text" readonly />
+                                <input class="sim-input" placeholder="Team slug" type="text" readonly />
+                            </div>
+                            <input class="sim-input" placeholder="Repository URL" type="url" readonly
+                                style="width:100%;margin-bottom:0" />
+                            <div class="sim-form-actions">
+                                <button class="sim-btn primary">Create Project</button>
+                                <button class="sim-btn ghost">Cancel</button>
+                            </div>
+                        </div>
+
+                    </div><!-- .sim-content -->
+
+                    <!-- ── Simulated Footer ── -->
+                    <footer class="sim-footer">
+                        <div class="sim-footer-logo">Devixa</div>
+                        <div class="sim-footer-links">
+                            <a>Privacy</a><a>Terms</a><a>Status</a><a>GitHub</a>
+                        </div>
+                        <div class="sim-footer-copy">© 2025 Devixa.dev</div>
+                    </footer>
+
+                </div><!-- .browser-content -->
+            </div><!-- .browser-chrome -->
+        </section>
+
+        <!-- ── EXPORT PANEL ── -->
+        <section class="export-section" id="export-section" aria-labelledby="export-title">
+            <div class="export-inner">
+                <p class="section-label">Developer Export</p>
+                <h2 class="section-title" id="export-title">Copy Your Variables</h2>
+                <p class="section-desc">Paste these CSS variables directly into your project's global stylesheet.
+                    Everything updates with your base color.</p>
+
+                <div class="export-grid">
+
+                    <!-- Color List -->
+                    <div class="color-list-panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Color Tokens</span>
+                            <button class="btn-sm" id="copy-all-values">Copy All</button>
+                        </div>
+                        <div class="color-rows" id="color-rows">
+                            <!-- JS populated -->
+                        </div>
+                    </div>
+
+                    <!-- CSS Variables -->
+                    <div class="css-panel">
+                        <div class="panel-header">
+                            <span class="panel-title">CSS Variables</span>
+                            <button class="btn-sm accent" id="copy-css-vars-btn">Copy :root</button>
+                        </div>
+                        <div class="css-code-wrap">
+                            <pre class="css-code" id="css-output" aria-live="polite"></pre>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ── MAIN FOOTER ── -->
+        <footer class="main-footer" role="contentinfo">
+            <div class="footer-brand">Dev<span>Palette</span></div>
+            <p class="footer-tagline">by devixa.dev — open source developer tools</p>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="#">GitHub</a>
+                <a href="#">Docs</a>
+                <a href="#">Changelog</a>
+                <a href="#">Twitter</a>
+            </nav>
+            <p class="footer-copy">Built with color theory, accessibility, and too much caffeine. © 2025 Devixa.dev</p>
+        </footer>
+
+    </div><!-- #app-wrapper -->
+
+    <!-- ── TOAST ── -->
+    <div id="toast" role="status" aria-live="polite">
+        <div class="toast-dot"></div>
+        <span id="toast-msg">Copied!</span>
+    </div>
+
+
+    <script src="script.js">
+
+    </script>
+</body>
+
+</html>
